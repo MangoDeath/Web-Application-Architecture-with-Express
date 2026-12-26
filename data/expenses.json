@@ -1,0 +1,46 @@
+[
+  {
+    "id": "506418b4-7bef-4798-b137-501017e39510",
+    "description": "Lunch on campus",
+    "amount": 1250,
+    "category": "Food",
+    "date": "2026-12-14",
+    "createdAt": "2026-12-20T16:43:14.599Z",
+    "updatedAt": "2026-12-20T16:43:14.599Z"
+  },
+  {
+    "id": "b2419138-f7ba-4b44-a3d0-ed39eca52d13",
+    "description": "Bus fare",
+    "amount": 110,
+    "category": "Transport",
+    "date": "2026-12-15",
+    "createdAt": "2026-12-20T16:43:14.599Z",
+    "updatedAt": "2026-12-20T16:43:14.599Z"
+  },
+  {
+    "id": "f6044320-b33f-496e-998f-6c806d76f608",
+    "description": "Notebook and pens",
+    "amount": 850,
+    "category": "Study",
+    "date": "2026-12-16",
+    "createdAt": "2026-12-20T16:43:14.599Z",
+    "updatedAt": "2026-12-20T16:43:14.599Z"
+  },
+  {
+    "id": "d13c2737-982f-4f7b-9f25-4439bc50039f",
+    "description": "Groceries",
+    "amount": 4320.5,
+    "category": "Food",
+    "date": "2026-12-17",
+    "createdAt": "2026-12-20T16:43:14.599Z",
+    "updatedAt": "2026-12-20T16:43:14.599Z"
+  },
+  {
+    "id": "f1b47110-3314-4fb3-983d-eb874fc28189",
+    "description": "Laundry",
+    "amount": 700,
+    "category": "Personal",
+    "createdAt": "2026-12-20T16:43:14.599Z",
+    "updatedAt": "2026-12-20T16:43:14.599Z"
+  }
+]
