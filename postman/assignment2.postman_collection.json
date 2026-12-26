@@ -1,0 +1,398 @@
+{
+  "info": {
+    "name": "Assignment 2 - Expenses API",
+    "description": "Run the requests in order. Create Expense saves the ID for the next four item requests. The delete request removes the demo expense.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Returns a request ID', function () {",
+          "  pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f-]{36}$/i);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "expenseId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "missingExpenseId",
+      "value": "00000000-0000-4000-8000-000000000000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "API Info",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 for api info', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.variant).to.equal(9);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Expenses",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/expenses"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 for list expenses', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const result = pm.response.json();",
+              "  pm.expect(result.count).to.equal(result.data.length);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List Expenses by Category",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/expenses?category=fOoD"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 for list expenses by category', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const result = pm.response.json();",
+              "  pm.expect(result.count).to.equal(result.data.length);",
+              "  for (const expense of result.data) {",
+              "    pm.expect(expense.category.toLowerCase()).to.equal('food');",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Expense",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/expenses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Lunch for the Postman demo\",\n  \"amount\": 1200,\n  \"category\": \"Food\",\n  \"date\": \"2026-12-20\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201 for create expense', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const expense = pm.response.json().data;",
+              "  pm.expect(pm.response.headers.get('Location')).to.equal('/api/expenses/' + expense.id);",
+              "  pm.collectionVariables.set('expenseId', expense.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get One Expense",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/expenses/{{expenseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 for get one expense', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().data.id).to.equal(pm.collectionVariables.get('expenseId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace Expense",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/expenses/{{expenseId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Bus fares for the week\",\n  \"amount\": 700,\n  \"category\": \"Transport\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 for replace expense', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const expense = pm.response.json().data;",
+              "  pm.expect(expense.category).to.equal('Transport');",
+              "  pm.expect(expense).to.not.have.property('date');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Expense Amount",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/expenses/{{expenseId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 850\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 for update expense amount', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const expense = pm.response.json().data;",
+              "  pm.expect(expense.amount).to.equal(850);",
+              "  pm.expect(expense.category).to.equal('Transport');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete Expense",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/expenses/{{expenseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 204 for delete expense', function () {",
+              "  pm.response.to.have.status(204);",
+              "  pm.expect(pm.response.text()).to.equal('');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/expenses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"description\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 400 for invalid json', function () {",
+              "  pm.response.to.have.status(400);",
+              "  pm.expect(pm.response.json().error.message).to.equal('Invalid JSON in request body');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Error",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/expenses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": -1,\n  \"category\": 123,\n  \"date\": \"2026-02-30\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 400 for validation error', function () {",
+              "  pm.response.to.have.status(400);",
+              "  pm.expect(pm.response.json().error.details).to.have.lengthOf(4);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record Not Found",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/expenses/{{missingExpenseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 404 for record not found', function () {",
+              "  pm.response.to.have.status(404);",
+              "  pm.expect(pm.response.json().error.message).to.equal('Expense not found');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unsupported Method",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/expenses"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 405 for unsupported method', function () {",
+              "  pm.response.to.have.status(405);",
+              "  pm.expect(pm.response.headers.get('Allow')).to.equal('GET, POST');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown Path",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/unknown"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 404 for unknown path', function () {",
+              "  pm.response.to.have.status(404);",
+              "  pm.expect(pm.response.json().error.message).to.equal('Route not found');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
