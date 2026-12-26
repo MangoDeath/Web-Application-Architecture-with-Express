@@ -84,12 +84,13 @@ async function updateExpense(id, fields, partial) {
     }
 
     const previous = expenses[index];
-    const expense = { id: previous.id, createdAt: previous.createdAt };
-    // PATCH begins with the old fields. PUT begins with just the record metadata.
+    let expense;
+    // PATCH keeps the old fields. PUT replaces the expense fields.
     if (partial) {
-      Object.assign(expense, previous);
+      expense = { ...previous, ...fields };
+    } else {
+      expense = { id: previous.id, ...fields, createdAt: previous.createdAt };
     }
-    Object.assign(expense, fields);
     expense.updatedAt = new Date().toISOString();
 
     expenses[index] = expense;
